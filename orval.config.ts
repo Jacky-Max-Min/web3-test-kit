@@ -1,13 +1,16 @@
 import { defineConfig } from "orval";
+import { env } from "./src/config/env";
+
+const openApiTarget = `${env.API_BASE_URL.replace(/\/+$/, "")}/docs`;
 
 export default defineConfig({
   trade: {
     input: {
-      target: "./openapi/trade.yaml"
+      target: openApiTarget
     },
     output: {
-      target: "./src/generated/index.ts",
-      schemas: "./src/generated/model",
+      target: "./src/api/generated/index.ts",
+      schemas: "./src/api/generated/model",
       client: "axios",
       mode: "tags-split",
       clean: true,

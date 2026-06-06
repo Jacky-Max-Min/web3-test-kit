@@ -5,10 +5,11 @@ coverage/
 .env.*
 !.env.example
 data/
-drizzle/
-src/generated/**/*
-!src/generated/.gitkeep
-!src/generated/README.md
+src/db/generated/prisma/
+src/api/generated/**/*
+!src/api/generated/.gitkeep
+!src/api/generated/README.md
 reports/**/*
 !reports/.gitkeep
 !reports/README.md
+.idea

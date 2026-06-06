@@ -1,18 +1,19 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import Database from "better-sqlite3";
-import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { env } from "@/config/env";
-import * as schema from "./schema";
+import { PrismaClient } from "./generated/prisma/client";
 
-export type TestKitDatabase = BetterSQLite3Database<typeof schema>;
+export type TestKitDatabase = PrismaClient;
 
 export function createDatabase(path = env.TEST_DB_PATH): TestKitDatabase {
-  mkdirSync(dirname(path), { recursive: true });
+  const databasePath = path.startsWith("file:") ? path.slice("file:".length) : path;
+  if (databasePath !== ":memory:") {
+    mkdirSync(dirname(databasePath), { recursive: true });
+  }
 
-  const sqlite = new Database(path);
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
+  const url = path.startsWith("file:") ? path : `file:${path}`;
+  const adapter = new PrismaBetterSqlite3({ url });
 
-  return drizzle(sqlite, { schema });
+  return new PrismaClient({ adapter });
 }

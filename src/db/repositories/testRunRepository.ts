@@ -1,39 +1,55 @@
-import { eq } from "drizzle-orm";
 import { randomId } from "@/utils/uuid";
-import { nowIso } from "@/utils/time";
-import { testRuns, type NewTestRun, type TestRun } from "../schema";
+import { Prisma, TestRunStatus, type TestRun } from "../generated/prisma/client";
 import type { TestKitDatabase } from "../client";
+
+export interface CreateTestRunInput {
+  id?: string;
+  name: string;
+  metadata?: Prisma.InputJsonValue;
+}
 
 export class TestRunRepository {
   constructor(private readonly db: TestKitDatabase) {}
 
-  async create(input: Omit<NewTestRun, "id" | "status" | "startedAt"> & Partial<Pick<NewTestRun, "id">>): Promise<TestRun> {
-    const [run] = await this.db
-      .insert(testRuns)
-      .values({
+  async create(input: CreateTestRunInput): Promise<TestRun> {
+    return this.db.testRun.create({
+      data: {
         id: input.id ?? randomId("run"),
         name: input.name,
-        status: "running",
-        metadata: input.metadata
-      })
-      .returning();
+        status: TestRunStatus.running,
+        ...(input.metadata === undefined ? {} : { metadata: input.metadata })
+      }
+    });
+  }
 
-    if (!run) {
-      throw new Error("Failed to create test run");
+  async track<T>(input: CreateTestRunInput, test: (run: TestRun) => Promise<T>): Promise<T> {
+    const run = await this.create(input);
+
+    try {
+      const result = await test(run);
+      await this.markPassed(run.id);
+      return result;
+    } catch (error) {
+      await this.markFailed(run.id);
+      throw error;
     }
-
-    return run;
   }
 
   async markPassed(id: string): Promise<void> {
-    await this.finish(id, "passed");
+    await this.finish(id, TestRunStatus.passed);
   }
 
   async markFailed(id: string): Promise<void> {
-    await this.finish(id, "failed");
+    await this.finish(id, TestRunStatus.failed);
   }
 
-  private async finish(id: string, status: "passed" | "failed"): Promise<void> {
-    await this.db.update(testRuns).set({ status, finishedAt: nowIso() }).where(eq(testRuns.id, id));
+  private async finish(
+    id: string,
+    status: typeof TestRunStatus.passed | typeof TestRunStatus.failed
+  ): Promise<void> {
+    await this.db.testRun.update({
+      where: { id },
+      data: { status, finishedAt: new Date() }
+    });
   }
 }
