@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+data/
+drizzle/
+src/generated/**/*
+!src/generated/.gitkeep
+!src/generated/README.md
+reports/**/*
+!reports/.gitkeep
+!reports/README.md

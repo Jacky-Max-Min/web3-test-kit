@@ -1,0 +1,26 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/db/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TestRunStatus {
+  running
+  passed
+  failed
+}
+
+model TestRun {
+  id         String        @id
+  name       String
+  status     TestRunStatus @default(running)
+  startedAt  DateTime      @default(now()) @map("started_at")
+  finishedAt DateTime?     @map("finished_at")
+  metadata   Json?
+
+  @@map("test_runs")
+}

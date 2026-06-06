@@ -1,0 +1,39 @@
+{
+  "name": "web3-test-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "generate:openapi": "orval --config orval.config.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "0.45.2",
+    "ethers": "6.16.0",
+    "viem": "2.50.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.2",
+    "drizzle-kit": "0.31.10",
+    "orval": "7.21.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "6.4.3",
+    "vitest": "4.1.8"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "overrides": {
+    "ws": "8.21.0",
+    "esbuild": "0.28.0"
+  }
+}
